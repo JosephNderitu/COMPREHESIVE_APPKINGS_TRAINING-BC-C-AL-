@@ -1,15 +1,97 @@
+@model StudentPortal.Models.DashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
 }
 
-<div class="container py-5">
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <h1 class="h4 mb-3">
-                <i class="fa-solid fa-circle-check text-success me-2"></i>You are signed in
-            </h1>
-            <p class="mb-1">Student number from your login: <strong>@ViewData["StudentNo"]</strong></p>
-            <p class="text-muted mb-0">Must change password: @ViewData["MustChange"]</p>
+<div class="container py-4">
+
+    @if (Model.MustChangePassword)
+    {
+        <div class="alert alert-warning d-flex align-items-center" role="alert">
+            <i class="fa-solid fa-key me-2"></i>
+            <div>You are using a temporary password. You will soon be asked to choose a new one.</div>
+        </div>
+    }
+
+    @if (Model.BannerText is not null)
+    {
+        <div class="alert @Model.BannerClass d-flex align-items-center" role="alert">
+            <i class="fa-solid @Model.BannerIcon me-2"></i>
+            <div>@Model.BannerText</div>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h1 class="h5 mb-1">
+                        <i class="fa-solid fa-user-graduate me-2"></i>@Model.FullName
+                    </h1>
+                    <p class="text-muted mb-3">@Model.StudentNo</p>
+                    <span class="badge @Model.StatusBadgeClass mb-3">@Model.Status</span>
+
+                    <dl class="row mb-0 small">
+                        <dt class="col-5"><i class="fa-solid fa-envelope me-1"></i>E-mail</dt>
+                        <dd class="col-7 text-break">@Model.Email</dd>
+
+                        <dt class="col-5"><i class="fa-solid fa-phone me-1"></i>Phone</dt>
+                        <dd class="col-7">@Model.Phone</dd>
+
+                        <dt class="col-5"><i class="fa-solid fa-cake-candles me-1"></i>Born</dt>
+                        <dd class="col-7">@Model.DateOfBirth</dd>
+
+                        <dt class="col-5"><i class="fa-solid fa-venus-mars me-1"></i>Gender</dt>
+                        <dd class="col-7">@Model.Gender</dd>
+
+                        <dt class="col-5"><i class="fa-solid fa-calendar-check me-1"></i>Enrolled</dt>
+                        <dd class="col-7">@Model.EnrolledSince</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card shadow-sm h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fa-solid fa-book-open me-2"></i>My units</span>
+                    <span class="badge text-bg-success">@Model.CurrentUnitCount currently enrolled</span>
+                </div>
+
+                @if (Model.Units.Count == 0)
+                {
+                    <div class="card-body text-center text-muted py-5">
+                        <i class="fa-solid fa-inbox fa-2x mb-2"></i>
+                        <p class="mb-0">You are not enrolled in any units yet.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Title</th>
+                                    <th>Academic year</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var unit in Model.Units)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@unit.Code</td>
+                                        <td>@unit.Title</td>
+                                        <td>@unit.AcademicYear</td>
+                                        <td><span class="badge @unit.BadgeClass">@unit.Status</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
         </div>
     </div>
 </div>

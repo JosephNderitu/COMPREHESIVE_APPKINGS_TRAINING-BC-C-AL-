@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using StudentPortal.Models;
+using StudentPortal.Models.Bc;
 
 namespace StudentPortal.Services;
 
@@ -75,6 +76,49 @@ public class BcClient : IBcClient
 
         _logger.LogInformation("BC accepted the login for {StudentNo}.", result.StudentNo);
         return result;
+    }
+    public async Task<StudentDto?> GetStudentAsync(string studentNo, CancellationToken ct = default)
+    {
+        // Escape the quote in OData text, then escape the whole filter for the URL.
+        var safeNo = studentNo.Replace("'", "''");
+        var filter = Uri.EscapeDataString($"number eq '{safeNo}'");
+        var url = $"{_options.ApiRoute}/companies({_options.CompanyId})/{_options.StudentEntitySet}?$filter={filter}&$expand=enrolments";
+
+        var list = await GetJsonAsync<ODataList<StudentDto>>(url, ct);
+        return list?.Value.FirstOrDefault();
+    }
+
+    private async Task<T?> GetJsonAsync<T>(string url, CancellationToken ct)
+    {
+        try
+        {
+            using var response = await _http.GetAsync(url, ct);
+            var body = await response.Content.ReadAsStringAsync(ct);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("BC GET failed with HTTP {Status} for {Url}. Response: {Body}",
+                    (int)response.StatusCode, url, Truncate(body));
+                throw new BcUnavailableException($"Business Central returned HTTP {(int)response.StatusCode}.");
+            }
+
+            return JsonSerializer.Deserialize<T>(body, JsonOptions);
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogError(ex, "Could not reach Business Central at {BaseUrl}.", _options.BaseUrl);
+            throw new BcUnavailableException("Business Central could not be reached.", ex);
+        }
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            _logger.LogError(ex, "The call to Business Central timed out.");
+            throw new BcUnavailableException("The call to Business Central timed out.", ex);
+        }
+        catch (JsonException ex)
+        {
+            _logger.LogError(ex, "BC returned a reply that could not be read.");
+            throw new BcUnavailableException("Business Central returned an unreadable reply.", ex);
+        }
     }
 
     private static string Truncate(string text) => text.Length > 300 ? text[..300] : text;

@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = ViewData["Heading"];
+}
+
+<div class="container py-5">
+    <div class="card shadow-sm">
+        <div class="card-body text-center py-5">
+            <i class="fa-solid @ViewData["Icon"] fa-3x text-secondary mb-3"></i>
+            <h1 class="h4">@ViewData["Heading"]</h1>
+            <p class="text-muted mb-4">@ViewData["Text"]</p>
+            <a class="btn btn-primary" asp-controller="Account" asp-action="Login">
+                <i class="fa-solid fa-right-to-bracket me-1"></i>Back to sign in
+            </a>
+        </div>
+    </div>
+</div>
