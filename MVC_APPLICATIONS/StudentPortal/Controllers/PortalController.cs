@@ -22,7 +22,7 @@ public class PortalController : Controller
     }
 
     // Note: this action takes NO student parameter. The student is whoever the cookie says.
-    public async Task<IActionResult> Dashboard(CancellationToken ct)
+    public async Task<IActionResult> Dashboard(bool all = false, CancellationToken ct = default)
     {
         var studentNo = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(studentNo))
@@ -49,7 +49,7 @@ public class PortalController : Controller
         }
 
         var mustChange = User.FindFirstValue("must_change_password") == "true";
-        return View(DashboardViewModel.From(student, mustChange));
+        return View(DashboardViewModel.From(student, mustChange, all));
     }
 
     private ViewResult MessagePage(string heading, string icon, string text)

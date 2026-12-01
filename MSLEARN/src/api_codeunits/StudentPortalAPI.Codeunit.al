@@ -1,27 +1,30 @@
 codeunit 50101 "Student Portal API"
 {
+    var
+        WrongCurrentTxt: Label 'The current password is incorrect.';
+
     procedure ValidateLogin(username: Text; password: Text): Text
     var
         Student: Record Student;
         PortalMgt: Codeunit "Student Portal Mgt";
         Result: JsonObject;
         ResultText: Text;
-        Info: Text;
     begin
-        Info := StrSubstNo('company=%1;userLen=%2;pwLen=%3', CompanyName(), StrLen(username), StrLen(password));
-
         if (username = '') or (password = '') then
-            exit('DEBUG:NO_INPUT;' + Info);
+            exit('');
 
         Student.SetRange("Portal Username", CopyStr(username, 1, MaxStrLen(Student."Portal Username")));
         if not Student.FindFirst() then
-            exit('DEBUG:NO_USER;' + Info);
-        if not Student."Portal Enabled" then
-            exit('DEBUG:DISABLED;' + Info);
-        if Student."Portal Password Hash" = '' then
-            exit('DEBUG:NO_PASSWORD_SET;' + Info);
-        if not PortalMgt.VerifyPassword(Student, password) then
-            exit('DEBUG:BAD_PASSWORD;' + Info);
+            exit('');
+        if (not Student."Portal Enabled") or PortalMgt.IsLocked(Student) then
+            exit('');
+
+        if not PortalMgt.VerifyPassword(Student, password) then begin
+            PortalMgt.RegisterFailure(Student);
+            exit('');
+        end;
+
+        PortalMgt.RegisterSuccess(Student);
 
         Result.Add('studentNo', Student."No.");
         Result.Add('mustChange', Student."Portal Password Must Change");
@@ -29,11 +32,40 @@ codeunit 50101 "Student Portal API"
         exit(ResultText);
     end;
 
-    trigger OnRun()
+    procedure ChangePassword(username: Text; oldPassword: Text; newPassword: Text): Text
+    var
+        Student: Record Student;
+        PortalMgt: Codeunit "Student Portal Mgt";
+        ErrorText: Text;
     begin
+        if (username = '') or (oldPassword = '') or (newPassword = '') then
+            exit(Reply(false, 'Fill in all the fields.'));
 
+        Student.SetRange("Portal Username", CopyStr(username, 1, MaxStrLen(Student."Portal Username")));
+        if not Student.FindFirst() then
+            exit(Reply(false, WrongCurrentTxt));
+        if (not Student."Portal Enabled") or PortalMgt.IsLocked(Student) then
+            exit(Reply(false, WrongCurrentTxt));
+
+        if not PortalMgt.VerifyPassword(Student, oldPassword) then begin
+            PortalMgt.RegisterFailure(Student);
+            exit(Reply(false, WrongCurrentTxt));
+        end;
+
+        if not PortalMgt.ChangePassword(Student, newPassword, ErrorText) then
+            exit(Reply(false, ErrorText));
+
+        exit(Reply(true, ''));
     end;
 
+    local procedure Reply(Ok: Boolean; ErrorText: Text): Text
     var
-        myInt: Integer;
+        Result: JsonObject;
+        ResultText: Text;
+    begin
+        Result.Add('ok', Ok);
+        Result.Add('error', ErrorText);
+        Result.WriteTo(ResultText);
+        exit(ResultText);
+    end;
 }

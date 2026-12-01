@@ -1,4 +1,6 @@
+using System.Globalization;
 using StudentPortal.Models.Bc;
+
 namespace StudentPortal.Models;
 
 public record UnitRow(string Code, string Title, string AcademicYear, string Status, string BadgeClass);
@@ -6,26 +8,38 @@ public record UnitRow(string Code, string Title, string AcademicYear, string Sta
 public class DashboardViewModel
 {
     public string StudentNo { get; init; } = string.Empty;
+    public string FirstName { get; init; } = string.Empty;
     public string FullName { get; init; } = string.Empty;
     public string Status { get; init; } = string.Empty;
     public string StatusBadgeClass { get; init; } = "text-bg-secondary";
     public string? BannerClass { get; init; }
     public string? BannerIcon { get; init; }
     public string? BannerText { get; init; }
-    public string Email { get; init; } = "-";
-    public string Phone { get; init; } = "-";
-    public string Gender { get; init; } = "-";
-    public string DateOfBirth { get; init; } = "-";
-    public string EnrolledSince { get; init; } = "-";
     public bool MustChangePassword { get; init; }
-    public int CurrentUnitCount { get; init; }
+    public bool ShowAll { get; init; }
+    public string AcademicYear { get; init; } = "-";
+    public int SessionUnits { get; init; }
+    public int SessionCompleted { get; init; }
+    public int SessionPercent { get; init; }
     public List<UnitRow> Units { get; init; } = new();
 
-    public static DashboardViewModel From(StudentDto s, bool mustChangePassword)
+    public static DashboardViewModel From(StudentDto s, bool mustChangePassword, bool showAll)
     {
         var (badge, bannerClass, bannerIcon, bannerText) = DescribeStatus(s.Status);
 
-        var units = s.Enrolments
+        var latestYear = s.Enrolments
+            .OrderByDescending(e => e.AcademicYear)
+            .Select(e => e.AcademicYear)
+            .FirstOrDefault();
+
+        var session = s.Enrolments
+            .Where(e => e.AcademicYear == latestYear && e.EnrollmentStatus != "Dropped")
+            .ToList();
+        var completed = session.Count(e => e.EnrollmentStatus == "Completed");
+        var percent = session.Count == 0 ? 0 : (int)Math.Round(100.0 * completed / session.Count);
+
+        var shown = showAll ? s.Enrolments : s.Enrolments.Where(e => e.EnrollmentStatus == "Enrolled").ToList();
+        var units = shown
             .OrderByDescending(e => e.AcademicYear)
             .ThenBy(e => e.CourseCode)
             .Select(e => new UnitRow(
@@ -39,23 +53,26 @@ public class DashboardViewModel
         return new DashboardViewModel
         {
             StudentNo = s.Number,
-            FullName = $"{s.FirstName} {s.LastName}".Trim(),
+            FirstName = Proper(s.FirstName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? s.FirstName),
+            FullName = Proper($"{s.FirstName} {s.LastName}".Trim()),
             Status = s.Status,
             StatusBadgeClass = badge,
             BannerClass = bannerClass,
             BannerIcon = bannerIcon,
             BannerText = bannerText,
-            Email = Clean(s.Email),
-            Phone = Clean(s.PhoneNumber),
-            Gender = CleanGender(s.Gender),
-            DateOfBirth = FormatDate(s.DateOfBirth),
-            EnrolledSince = FormatDate(s.EnrollmentDate),
             MustChangePassword = mustChangePassword,
-            CurrentUnitCount = s.Enrolments.Count(e => e.EnrollmentStatus == "Enrolled"),
+            ShowAll = showAll,
+            AcademicYear = string.IsNullOrWhiteSpace(latestYear) ? "-" : latestYear,
+            SessionUnits = session.Count,
+            SessionCompleted = completed,
+            SessionPercent = percent,
             Units = units
         };
     }
-    
+
+    private static string Proper(string value) =>
+        CultureInfo.CurrentCulture.TextInfo.ToTitleCase(value.ToLowerInvariant());
+
     private static (string Badge, string? BannerClass, string? BannerIcon, string? BannerText) DescribeStatus(string status) =>
         status switch
         {
@@ -77,18 +94,6 @@ public class DashboardViewModel
     {
         "Enrolled" => "text-bg-success",
         "Completed" => "text-bg-primary",
-        "Dropped" => "text-bg-secondary",
         _ => "text-bg-secondary"
     };
-
-    private static string Clean(string? value) =>
-        string.IsNullOrWhiteSpace(value) ? "-" : value.Trim();
-
-    // BC writes a blank enum value as an encoded space, so treat that as empty.
-    private static string CleanGender(string? value) =>
-        string.IsNullOrWhiteSpace(value) || value.StartsWith("_x0020_") ? "-" : value.Trim();
-
-    // BC sends blank dates as 0001-01-01.
-    private static string FormatDate(DateOnly? date) =>
-        date is null || date.Value == DateOnly.MinValue ? "-" : date.Value.ToString("dd MMM yyyy");
 }

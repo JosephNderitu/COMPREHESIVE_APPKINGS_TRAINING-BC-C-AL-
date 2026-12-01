@@ -1,0 +1,63 @@
+@using System.Security.Claims
+@inject IConfiguration Config
+@{
+    var institution = Config["Portal:InstitutionName"] ?? "Student Portal";
+    var firstName = ViewData["FirstName"] as string ?? User.Identity?.Name ?? "Student";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Student Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/font-awesome/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+</head>
+<body class="portal">
+    <partial name="_Sidebar" />
+
+    <header class="pt-topbar">
+        <button class="btn pt-toggle" id="sidebarToggle" type="button" aria-label="Toggle menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <span class="pt-title d-none d-md-inline">@institution</span>
+        <div class="ms-auto d-flex align-items-center gap-4">
+            <span class="pt-bell"><i class="fa-regular fa-bell"></i><span class="pt-badge">0</span></span>
+            <div class="dropdown">
+                <button class="btn pt-user dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fa-regular fa-user me-2"></i>Hi, @firstName
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><span class="dropdown-item-text small text-muted">@User.FindFirstValue(ClaimTypes.NameIdentifier)</span></li>
+                    <li><hr class="dropdown-divider" /></li>
+                    <li>
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button class="dropdown-item" type="submit">
+                                <i class="fa-solid fa-right-from-bracket me-2"></i>Sign out
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-main">
+        <div class="pt-content">
+            @RenderBody()
+        </div>
+    </main>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('sidebarToggle').addEventListener('click', function () {
+            document.body.classList.toggle('sidebar-open');
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

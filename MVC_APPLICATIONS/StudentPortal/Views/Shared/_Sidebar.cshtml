@@ -1,0 +1,37 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var items = new (string Icon, string Label, string? Controller, string? Action)[]
+    {
+        ("fa-table-columns", "Dashboard", "Portal", "Dashboard"),
+        ("fa-user", "My profile", null, null),
+        ("fa-book-open", "Academic", null, null),
+        ("fa-building-columns", "Financials", null, null),
+        ("fa-bed", "Hostel", null, null),
+        ("fa-comments", "Feedback", null, null),
+        ("fa-circle-question", "FAQs", null, null)
+    };
+}
+<aside class="pt-sidebar">
+    <div class="pt-brand">
+        <span class="pt-crest"><i class="fa-solid fa-graduation-cap"></i></span>
+        <span>Student Portal</span>
+    </div>
+    <nav class="pt-nav">
+        @foreach (var item in items)
+        {
+            if (item.Controller is null)
+            {
+                <span class="pt-link disabled" title="Coming soon"><i class="fa-solid @item.Icon"></i>@item.Label</span>
+            }
+            else
+            {
+                var isActive = controller == item.Controller && action == item.Action;
+                <a class="pt-link @(isActive ? "active" : "")" asp-controller="@item.Controller" asp-action="@item.Action">
+                    <i class="fa-solid @item.Icon"></i>@item.Label
+                </a>
+            }
+        }
+    </nav>
+    <div class="pt-sidebar-foot">&copy; @DateTime.Now.Year AppKings Solutions</div>
+</aside>

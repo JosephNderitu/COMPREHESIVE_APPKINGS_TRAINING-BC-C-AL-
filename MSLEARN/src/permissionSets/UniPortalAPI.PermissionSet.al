@@ -4,7 +4,7 @@ permissionset 50100 UniPortalPermission
     Caption = 'University Portal API';
 
     Permissions =
-        tabledata Student = R,
+        tabledata Student = RM,
         tabledata StudentCourseTable = R,
         tabledata CourseTable = R,
         tabledata "University Setup" = R,

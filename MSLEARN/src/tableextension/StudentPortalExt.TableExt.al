@@ -58,6 +58,28 @@ tableextension 50102 StudentPortalExtension extends Student
             DataClassification = CustomerContent;
             Editable = false;
         }
+
+        field(50115; "Portal Failed Attempts"; Integer)
+        {
+            Caption = 'Portal Failed Attempts';
+            DataClassification = CustomerContent;
+            Editable = false;
+            BlankZero = true;
+        }
+
+        field(50116; "Portal Locked Until"; DateTime)
+        {
+            Caption = 'Portal Locked Until';
+            DataClassification = CustomerContent;
+            Editable = false;
+        }
+
+        field(50117; "Portal Last Login"; DateTime)
+        {
+            Caption = 'Portal Last Login';
+            DataClassification = CustomerContent;
+            Editable = false;
+        }
     }
 
     var

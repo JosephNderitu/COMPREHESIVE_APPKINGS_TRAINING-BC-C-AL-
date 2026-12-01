@@ -6,10 +6,10 @@ namespace StudentPortal.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
-    {
-        return View();
-    }
+    public IActionResult Index() =>
+        User.Identity?.IsAuthenticated == true
+            ? RedirectToAction("Dashboard", "Portal")
+            : RedirectToAction("Login", "Account");
 
     public IActionResult Privacy()
     {
