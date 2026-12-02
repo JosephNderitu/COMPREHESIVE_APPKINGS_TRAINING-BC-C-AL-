@@ -1,3 +1,9 @@
 namespace StudentPortal.Models;
 
-public record LoginResult(string StudentNo, bool MustChange);
+public class LoginResult
+{
+    public string Status { get; set; } = "invalid";
+    public string? StudentNo { get; set; }
+    public bool MustChange { get; set; }
+    public int Minutes { get; set; }
+}

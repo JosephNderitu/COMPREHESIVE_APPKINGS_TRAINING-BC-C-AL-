@@ -21,7 +21,7 @@ public class BcClient : IBcClient
         _logger = logger;
     }
 
-    public async Task<LoginResult?> ValidateLoginAsync(string username, string password, CancellationToken ct = default)
+    public async Task<LoginResult> ValidateLoginAsync(string username, string password, CancellationToken ct = default)
     {
         var url = $"ODataV4/{_options.AuthService}_ValidateLogin?company={Uri.EscapeDataString(_options.CompanyName)}";
 
@@ -63,18 +63,25 @@ public class BcClient : IBcClient
 
         if (string.IsNullOrWhiteSpace(value))
         {
-            _logger.LogInformation("BC rejected the login for username {Username}.", username);
-            return null;
+            _logger.LogInformation("BC returned an empty login result for username {Username}.", username);
+            return new LoginResult { Status = "invalid" };
         }
 
-        var result = JsonSerializer.Deserialize<LoginResult>(value, JsonOptions);
-        if (result is null || string.IsNullOrWhiteSpace(result.StudentNo))
+        LoginResult? result;
+        try
         {
-            _logger.LogError("BC accepted the login but the result could not be read: {Value}", Truncate(value));
-            throw new BcUnavailableException("Business Central returned an unreadable login result.");
+            result = JsonSerializer.Deserialize<LoginResult>(value, JsonOptions);
+        }
+        catch (JsonException ex)
+        {
+            _logger.LogError(ex, "BC returned a login value that could not be read: {Value}", Truncate(value));
+            throw new BcUnavailableException("Business Central returned an unreadable login result.", ex);
         }
 
-        _logger.LogInformation("BC accepted the login for {StudentNo}.", result.StudentNo);
+        if (result is null)
+            throw new BcUnavailableException("Business Central returned an empty login result.");
+
+        _logger.LogInformation("BC login result for {Username}: {Status}.", username, result.Status);
         return result;
     }
     public async Task<StudentDto?> GetStudentAsync(string studentNo, CancellationToken ct = default)

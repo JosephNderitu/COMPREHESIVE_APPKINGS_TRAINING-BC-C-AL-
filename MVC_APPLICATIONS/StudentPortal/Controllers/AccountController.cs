@@ -32,7 +32,7 @@ public class AccountController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        LoginResult? result;
+        LoginResult result;
         try
         {
             result = await _bc.ValidateLoginAsync(model.Username.Trim(), model.Password);
@@ -44,7 +44,13 @@ public class AccountController : Controller
             return View(model);
         }
 
-        if (result is null)
+        if (result.Status == "locked")
+        {
+            ViewData["LockedMinutes"] = Math.Max(result.Minutes, 1);
+            return View(model);
+        }
+
+        if (result.Status != "ok" || string.IsNullOrWhiteSpace(result.StudentNo))
         {
             ModelState.AddModelError(string.Empty, "Invalid username or password.");
             return View(model);
@@ -68,7 +74,6 @@ public class AccountController : Controller
 
         return RedirectToAction("Dashboard", "Portal");
     }
-
     [HttpPost, Authorize, ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {

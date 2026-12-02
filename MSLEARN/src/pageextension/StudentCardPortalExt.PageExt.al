@@ -42,6 +42,12 @@ pageextension 50113 StudentCardPortalExtension extends "Student Card"
                     Editable = false;
                     ToolTip = 'Specifies when the student last signed in to the portal.';
                 }
+                field("Portal Last Failed Login"; Rec."Portal Last Failed Login")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                    ToolTip = 'Specifies when a wrong password was last entered for this account.';
+                }
             }
         }
     }

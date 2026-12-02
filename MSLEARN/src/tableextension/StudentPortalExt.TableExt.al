@@ -80,6 +80,12 @@ tableextension 50102 StudentPortalExtension extends Student
             DataClassification = CustomerContent;
             Editable = false;
         }
+        field(50118; "Portal Last Failed Login"; DateTime)
+        {
+            Caption = 'Portal Last Failed Login';
+            DataClassification = CustomerContent;
+            Editable = false;
+        }
     }
 
     var

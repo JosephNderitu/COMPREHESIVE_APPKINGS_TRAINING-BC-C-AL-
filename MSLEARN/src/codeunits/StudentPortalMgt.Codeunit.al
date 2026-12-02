@@ -36,9 +36,21 @@ codeunit 50100 "Student Portal Mgt"
         exit((Student."Portal Locked Until" <> 0DT) and (Student."Portal Locked Until" > CurrentDateTime()));
     end;
 
+    procedure RemainingLockMinutes(Student: Record Student): Integer
+    var
+        Remaining: BigInteger;
+    begin
+        if not IsLocked(Student) then
+            exit(0);
+        Remaining := Student."Portal Locked Until" - CurrentDateTime();
+        exit((Remaining + 59999) div 60000);
+    end;
+
     procedure RegisterFailure(var Student: Record Student)
     begin
+        Student.Get(Student."No.");
         Student."Portal Failed Attempts" += 1;
+        Student."Portal Last Failed Login" := CurrentDateTime();
         if Student."Portal Failed Attempts" >= MaxFailedAttempts() then begin
             Student."Portal Locked Until" := CurrentDateTime() + LockoutMinutes() * 60000;
             Student."Portal Failed Attempts" := 0;

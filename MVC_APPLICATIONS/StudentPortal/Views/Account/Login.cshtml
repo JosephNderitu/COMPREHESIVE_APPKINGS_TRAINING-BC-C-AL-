@@ -13,6 +13,16 @@
                         <i class="fa-solid fa-graduation-cap me-2"></i>Student sign in
                     </h1>
 
+                    @if (ViewData["LockedMinutes"] is int lockedMinutes)
+                    {
+                        <div class="alert alert-warning d-flex align-items-start" role="alert">
+                            <i class="fa-solid fa-lock me-2 mt-1"></i>
+                            <div>
+                                <strong>Account temporarily locked</strong><br />
+                                Too many failed sign-in attempts. Try again in @lockedMinutes minute(s), or contact the registrar's office.
+                            </div>
+                        </div>
+                    }
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
                     <form asp-action="Login" method="post">
@@ -39,6 +49,9 @@
                         <button type="submit" class="btn py-btn-green w-100">
                             <i class="fa-solid fa-right-to-bracket me-1"></i>Sign in
                         </button>
+                        <p class="small text-muted mt-3 mb-0">
+                            <i class="fa-solid fa-shield-halved me-1"></i>For your security, an account is locked for a short time after repeated failed sign-in attempts.
+                        </p>
                     </form>
                 </div>
             </div>
