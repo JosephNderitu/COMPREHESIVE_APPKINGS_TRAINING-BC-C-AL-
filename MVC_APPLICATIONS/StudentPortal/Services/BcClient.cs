@@ -129,4 +129,66 @@ public class BcClient : IBcClient
     }
 
     private static string Truncate(string text) => text.Length > 300 ? text[..300] : text;
+
+    private async Task<string?> PostActionAsync(string action, object payload, CancellationToken ct)
+    {
+        var url = $"ODataV4/{_options.AuthService}_{action}?company={Uri.EscapeDataString(_options.CompanyName)}";
+
+        string body;
+        try
+        {
+            using var response = await _http.PostAsJsonAsync(url, payload, ct);
+            body = await response.Content.ReadAsStringAsync(ct);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("BC action {Action} failed with HTTP {Status}. Response: {Body}",
+                    action, (int)response.StatusCode, Truncate(body));
+                throw new BcUnavailableException($"Business Central returned HTTP {(int)response.StatusCode}.");
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogError(ex, "Could not reach Business Central at {BaseUrl}.", _options.BaseUrl);
+            throw new BcUnavailableException("Business Central could not be reached.", ex);
+        }
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            _logger.LogError(ex, "The call to Business Central timed out.");
+            throw new BcUnavailableException("The call to Business Central timed out.", ex);
+        }
+
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            return doc.RootElement.TryGetProperty("value", out var v) ? v.GetString() : null;
+        }
+        catch (JsonException ex)
+        {
+            _logger.LogError(ex, "BC returned a reply that is not valid JSON: {Body}", Truncate(body));
+            throw new BcUnavailableException("Business Central returned an unreadable reply.", ex);
+        }
+    }
+
+    public async Task<ChangePasswordResult> ChangePasswordAsync(string username, string currentPassword, string newPassword, CancellationToken ct = default)
+    {
+        var value = await PostActionAsync("ChangePassword",
+            new { username, oldPassword = currentPassword, newPassword }, ct);
+
+        if (string.IsNullOrWhiteSpace(value))
+            throw new BcUnavailableException("Business Central returned an empty reply.");
+
+        try
+        {
+            var result = JsonSerializer.Deserialize<ChangePasswordResult>(value, JsonOptions)
+                        ?? throw new BcUnavailableException("Business Central returned an unreadable reply.");
+            _logger.LogInformation("BC password change for {Username}: ok={Ok}.", username, result.Ok);
+            return result;
+        }
+        catch (JsonException ex)
+        {
+            _logger.LogError(ex, "BC returned a password change result that could not be read: {Value}", Truncate(value));
+            throw new BcUnavailableException("Business Central returned an unreadable reply.", ex);
+        }
+    }
 }

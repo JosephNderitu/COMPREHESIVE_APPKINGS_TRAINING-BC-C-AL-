@@ -128,3 +128,4 @@ a.pt-link:hover { background: rgba(0,0,0,.09); color: #fff; }
   .pt-welcome-art { display: none; }
 }
 @media (min-width: 992px) { .pt-toggle { display: none; } }
+.validation-summary-valid { display: none; }

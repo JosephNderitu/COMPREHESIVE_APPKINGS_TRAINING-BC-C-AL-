@@ -3,10 +3,14 @@ using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.Options;
 using StudentPortal.Services;
+using StudentPortal.Filters;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add<ForcePasswordChangeFilter>();
+});
 builder.Services.Configure<BusinessCentralOptions>(
     builder.Configuration.GetSection(BusinessCentralOptions.SectionName));
 

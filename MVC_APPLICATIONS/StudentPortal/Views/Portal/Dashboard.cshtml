@@ -13,6 +13,14 @@
     </span>
 </div>
 
+@if (TempData["PasswordChanged"] is string changedMessage)
+{
+    <div class="alert alert-success d-flex align-items-center" role="alert">
+        <i class="fa-solid fa-circle-check me-2"></i>
+        <div>@changedMessage</div>
+    </div>
+}
+
 @if (Model.MustChangePassword)
 {
     <div class="alert alert-warning d-flex align-items-center" role="alert">
