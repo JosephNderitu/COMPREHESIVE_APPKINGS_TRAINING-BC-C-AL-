@@ -1,3 +1,4 @@
+using Microsoft.Sales.Customer;
 table 50100 "University Setup"
 {
     Caption = 'University Setup';
@@ -13,6 +14,11 @@ table 50100 "University Setup"
         {
             Caption = 'Student Nos.';
             TableRelation = "No. Series";
+        }
+        field(3; "Student Customer Template"; Code[20])
+        {
+            Caption = 'Student Customer Template';
+            TableRelation = "Customer Templ.";
         }
     }
 

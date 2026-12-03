@@ -21,6 +21,15 @@ page 50110 "University Setup"
                     ToolTip = 'Specifies the number series used to assign numbers to new students.';
                 }
             }
+            group(Finance)
+            {
+                Caption = 'Finance';
+
+                field("Student Customer Template"; Rec."Student Customer Template")
+                {
+                    ToolTip = 'Specifies the customer template applied to customers created from student records.';
+                }
+            }
         }
     }
 
