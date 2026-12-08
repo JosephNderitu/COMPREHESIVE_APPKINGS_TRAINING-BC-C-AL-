@@ -48,8 +48,20 @@ public class PortalController : Controller
                 "We could not find your student record. Please contact the registrar's office.");
         }
 
+        // Finance may fail without breaking the dashboard.
+        FinanceSummaryDto? finance = null;
+        var financeAvailable = true;
+        try
+        {
+            finance = await _bc.GetFinanceAsync(studentNo, ct);
+        }
+        catch (BcUnavailableException)
+        {
+            financeAvailable = false;
+        }
+
         var mustChange = User.FindFirstValue("must_change_password") == "true";
-        return View(DashboardViewModel.From(student, mustChange, all));
+        return View(DashboardViewModel.From(student, finance, financeAvailable, mustChange, all));
     }
 
     private ViewResult MessagePage(string heading, string icon, string text)

@@ -14,6 +14,8 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.Configure<BusinessCentralOptions>(
     builder.Configuration.GetSection(BusinessCentralOptions.SectionName));
 
+builder.Services.Configure<PaymentInstructionsOptions>(
+    builder.Configuration.GetSection("PaymentInstructions"));
 builder.Services
     .AddHttpClient<IBcClient, BcClient>((sp, client) =>
     {

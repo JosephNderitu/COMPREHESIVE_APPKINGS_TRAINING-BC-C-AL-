@@ -8,8 +8,8 @@
 <div class="pt-subnav">
     <span>Dashboard</span>
     <span class="d-flex gap-5">
-        <span class="disabled">Finance</span>
-        <span class="disabled">View Statement</span>
+        <a class="text-decoration-none" style="color:inherit" asp-controller="Finance" asp-action="Statement">Finance</a>
+        <a class="text-decoration-none" style="color:inherit" asp-controller="Finance" asp-action="Statement">View Statement</a>
     </span>
 </div>
 
@@ -99,9 +99,22 @@
     <div class="col-xl-4">
         <div class="pt-stat pt-stat-blue">
             <i class="fa-solid fa-coins pt-stat-icon"></i>
-            <div>
+            <div class="flex-grow-1">
                 <h4>Fee balance</h4>
-                <div class="small">Available once the finance module is connected</div>
+                @if (!Model.FinanceAvailable)
+                {
+                    <div class="small">Fee information is temporarily unavailable</div>
+                }
+                else if (!Model.HasFeeAccount)
+                {
+                    <div class="small">No fee account has been set up for you yet</div>
+                }
+                else
+                {
+                    <div class="fs-3 fw-semibold">@Model.BalanceText</div>
+                    <div class="small mb-2">@Model.BalanceNote</div>
+                    <a class="small text-white" asp-controller="Finance" asp-action="Statement">View statement</a>
+                }
             </div>
         </div>
 

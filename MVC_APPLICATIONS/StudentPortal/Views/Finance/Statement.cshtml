@@ -1,0 +1,122 @@
+@model StudentPortal.Models.StatementViewModel
+@inject Microsoft.Extensions.Options.IOptions<StudentPortal.Services.PaymentInstructionsOptions> PayOptions
+@{
+    ViewData["Title"] = "Fee statement";
+    Layout = "_PortalLayout";
+    var pay = PayOptions.Value;
+    var hasPayDetails = !string.IsNullOrWhiteSpace(pay.Bank) || !string.IsNullOrWhiteSpace(pay.AccountNumber)
+                        || !string.IsNullOrWhiteSpace(pay.Paybill);
+}
+
+<div class="pt-subnav no-print">
+    <a class="text-decoration-none" asp-controller="Portal" asp-action="Dashboard" style="color:inherit">Dashboard</a>
+    <span>Fee statement</span>
+</div>
+
+@if (!Model.HasFeeAccount)
+{
+    <div class="pt-card pt-empty">
+        <i class="fa-solid fa-file-invoice d-block"></i>
+        <div class="fw-semibold text-dark">No fee account yet</div>
+        <div>A fee account will appear here once the finance office has set one up for you.</div>
+    </div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="pt-card h-100">
+                <div class="text-muted small">Balance</div>
+                <div class="fs-3 pt-amount">@Model.BalanceText</div>
+                <div class="small text-muted">@Model.BalanceNote</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="pt-card h-100">
+                <div class="text-muted small">Total invoiced</div>
+                <div class="fs-3 pt-amount">@Model.InvoicedText</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="pt-card h-100">
+                <div class="text-muted small">Total paid</div>
+                <div class="fs-3 pt-amount">@Model.PaidText</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="pt-section">
+        <h3>Statement of account for @Model.StudentNo</h3>
+        <button type="button" class="btn btn-sm pt-btn-green no-print" onclick="window.print()">
+            <i class="fa-solid fa-print me-1"></i>Print
+        </button>
+    </div>
+
+    <div class="pt-card p-0 overflow-hidden mb-4">
+        @if (Model.Rows.Count == 0)
+        {
+            <div class="pt-empty">
+                <i class="fa-solid fa-inbox d-block"></i>
+                <div>No transactions yet</div>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table pt-table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Document</th>
+                            <th>Description</th>
+                            <th class="pt-num">Charges</th>
+                            <th class="pt-num">Payments</th>
+                            <th class="pt-num">Outstanding</th>
+                            <th>Due</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr>
+                                <td>@row.Date</td>
+                                <td class="fw-semibold">@row.Document</td>
+                                <td>@row.Description</td>
+                                <td class="pt-num">@row.Charge</td>
+                                <td class="pt-num">@row.Payment</td>
+                                <td class="pt-num">@row.Outstanding</td>
+                                <td>@row.Due</td>
+                                <td><span class="badge @row.StatusClass">@row.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="pt-card">
+        <h3 class="h5"><i class="fa-solid fa-building-columns me-2"></i>How to pay</h3>
+        @if (hasPayDetails)
+        {
+            <dl class="row mb-2">
+                @if (!string.IsNullOrWhiteSpace(pay.Bank)) { <dt class="col-sm-3">Bank</dt><dd class="col-sm-9">@pay.Bank</dd> }
+                @if (!string.IsNullOrWhiteSpace(pay.AccountName)) { <dt class="col-sm-3">Account name</dt><dd class="col-sm-9">@pay.AccountName</dd> }
+                @if (!string.IsNullOrWhiteSpace(pay.AccountNumber)) { <dt class="col-sm-3">Account number</dt><dd class="col-sm-9">@pay.AccountNumber</dd> }
+                @if (!string.IsNullOrWhiteSpace(pay.Paybill)) { <dt class="col-sm-3">Paybill</dt><dd class="col-sm-9">@pay.Paybill</dd> }
+            </dl>
+        }
+        else
+        {
+            <p class="text-muted mb-2">Payment details will be provided by the finance office.</p>
+        }
+        @if (!string.IsNullOrWhiteSpace(pay.Note))
+        {
+            <p class="small text-muted mb-3">@pay.Note</p>
+        }
+        <button type="button" class="btn pt-btn-green no-print" disabled title="Online payment is coming soon">
+            <i class="fa-solid fa-mobile-screen me-1"></i>Pay online (coming soon)
+        </button>
+    </div>
+}

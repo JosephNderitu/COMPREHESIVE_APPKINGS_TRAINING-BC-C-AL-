@@ -13,4 +13,7 @@ public interface IBcClient
     /// <exception cref="BcUnavailableException">BC could not be reached or answered with an error.</exception>
     Task<ChangePasswordResult> ChangePasswordAsync(string username, string currentPassword, string newPassword, CancellationToken ct = default);
 
+    /// <summary>Returns the student's finance summary with its ledger entries, or null if there is no such student.</summary>
+    /// <exception cref="BcUnavailableException">BC could not be reached or answered with an error.</exception>
+    Task<FinanceSummaryDto?> GetFinanceAsync(string studentNo, CancellationToken ct = default);
 }

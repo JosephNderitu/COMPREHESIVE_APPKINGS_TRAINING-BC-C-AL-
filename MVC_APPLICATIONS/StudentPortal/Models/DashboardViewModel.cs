@@ -23,7 +23,12 @@ public class DashboardViewModel
     public int SessionPercent { get; init; }
     public List<UnitRow> Units { get; init; } = new();
 
-    public static DashboardViewModel From(StudentDto s, bool mustChangePassword, bool showAll)
+    public bool FinanceAvailable { get; init; } = true;
+    public bool HasFeeAccount { get; init; }
+    public string BalanceText { get; init; } = "-";
+    public string BalanceNote { get; init; } = string.Empty;
+
+    public static DashboardViewModel From(StudentDto s, FinanceSummaryDto? finance, bool financeAvailable, bool mustChangePassword, bool showAll)
     {
         var (badge, bannerClass, bannerIcon, bannerText) = DescribeStatus(s.Status);
 
@@ -50,6 +55,9 @@ public class DashboardViewModel
                 UnitBadge(e.EnrollmentStatus)))
             .ToList();
 
+        var hasAccount = finance is not null && !string.IsNullOrWhiteSpace(finance.CustomerNumber);
+        var balance = hasAccount ? Money.Describe(finance!) : ("-", string.Empty);
+
         return new DashboardViewModel
         {
             StudentNo = s.Number,
@@ -66,7 +74,11 @@ public class DashboardViewModel
             SessionUnits = session.Count,
             SessionCompleted = completed,
             SessionPercent = percent,
-            Units = units
+            Units = units,
+            FinanceAvailable = financeAvailable,
+            HasFeeAccount = hasAccount,
+            BalanceText = balance.Item1,
+            BalanceNote = balance.Item2
         };
     }
 

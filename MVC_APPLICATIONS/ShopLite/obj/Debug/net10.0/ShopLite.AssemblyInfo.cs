@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ShopLite")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bc9f00490543da8f1ab2f05ee0c924d506ec27f3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4243392dbf7224a468d86178b0419b39a91b807d")]
 [assembly: System.Reflection.AssemblyProductAttribute("ShopLite")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ShopLite")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -129,3 +129,11 @@ a.pt-link:hover { background: rgba(0,0,0,.09); color: #fff; }
 }
 @media (min-width: 992px) { .pt-toggle { display: none; } }
 .validation-summary-valid { display: none; }
+.pt-amount { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pt-num { text-align: right; font-variant-numeric: tabular-nums; }
+@media print {
+  .pt-sidebar, .pt-topbar, .no-print { display: none !important; }
+  .pt-main { margin: 0; padding-top: 0; }
+  .pt-content { padding: 0; }
+  body.portal { background: #fff; }
+}

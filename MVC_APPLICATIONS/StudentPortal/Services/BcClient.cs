@@ -191,4 +191,13 @@ public class BcClient : IBcClient
             throw new BcUnavailableException("Business Central returned an unreadable reply.", ex);
         }
     }
+    public async Task<FinanceSummaryDto?> GetFinanceAsync(string studentNo, CancellationToken ct = default)
+    {
+        var safeNo = studentNo.Replace("'", "''");
+        var filter = Uri.EscapeDataString($"number eq '{safeNo}'");
+        var url = $"{_options.ApiRoute}/companies({_options.CompanyId})/{_options.FinanceEntitySet}?$filter={filter}&$expand=ledgerEntries";
+
+        var list = await GetJsonAsync<ODataList<FinanceSummaryDto>>(url, ct);
+        return list?.Value.FirstOrDefault();
+    }
 }
