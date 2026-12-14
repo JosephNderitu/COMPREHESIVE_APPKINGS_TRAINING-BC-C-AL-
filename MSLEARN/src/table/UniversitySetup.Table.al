@@ -20,6 +20,17 @@ table 50100 "University Setup"
             Caption = 'Student Customer Template';
             TableRelation = "Customer Templ.";
         }
+        field(4; "Supplementary Cap Mark"; Decimal)
+        {
+            Caption = 'Supplementary Cap Mark';
+            DecimalPlaces = 0 : 2;
+            MinValue = 0;
+            MaxValue = 100;
+        }
+        field(5; "Allow Self Approval"; Boolean)
+        {
+            Caption = 'Allow Self Approval';
+        }
     }
 
     keys

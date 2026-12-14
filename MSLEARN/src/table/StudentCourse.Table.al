@@ -39,6 +39,96 @@ table 50103 StudentCourseTable
         {
             Caption = 'Enrollment Date';
         }
+        field(7; Mark; Decimal)
+        {
+            Caption = 'Mark';
+            DecimalPlaces = 0 : 2;
+            MinValue = 0;
+            MaxValue = 100;
+
+            trigger OnValidate()
+            var
+                GradingMgt: Codeunit "Grading Mgt";
+            begin
+                GradingMgt.ApplyMark(Rec);
+            end;
+        }
+        field(8; Grade; Code[10])
+        {
+            Caption = 'Grade';
+            Editable = false;
+        }
+        field(9; "Grade Points"; Decimal)
+        {
+            Caption = 'Grade Points';
+            DecimalPlaces = 0 : 2;
+            Editable = false;
+        }
+        field(10; Passed; Boolean)
+        {
+            Caption = 'Pass';
+            Editable = false;
+        }
+        field(11; "Result Status"; Enum "Student Result Status")
+        {
+            Caption = 'Result Status';
+            Editable = false;
+        }
+        field(12; "Credit Hours"; Integer)
+        {
+            Caption = 'Credit Hours';
+            Editable = false;
+        }
+        field(13; "Quality Points"; Decimal)
+        {
+            Caption = 'Quality Points';
+            DecimalPlaces = 0 : 2;
+            Editable = false;
+        }
+        field(14; "Finalised By"; Code[50])
+        {
+            Caption = 'Finalised By';
+            Editable = false;
+        }
+        field(15; "Finalised On"; DateTime)
+        {
+            Caption = 'Finalised On';
+            Editable = false;
+        }
+        field(16; "Supplementary Mark"; Decimal)
+        {
+            Caption = 'Supplementary Mark';
+            DecimalPlaces = 0 : 2;
+            MinValue = 0;
+            MaxValue = 100;
+
+            trigger OnValidate()
+            var
+                GradingMgt: Codeunit "Grading Mgt";
+            begin
+                GradingMgt.ApplySupplementaryMark(Rec);
+            end;
+        }
+        field(17; "Supplementary Grade"; Code[10])
+        {
+            Caption = 'Supplementary Grade';
+            Editable = false;
+        }
+        field(18; "Supplementary Taken"; Boolean)
+        {
+            Caption = 'Supplementary Taken';
+            Editable = false;
+        }
+        field(19; "Original Grade"; Code[10])
+        {
+            Caption = 'Original Grade';
+            Editable = false;
+        }
+        field(20; "Submitted By"; Code[50])
+        {
+            Caption = 'Submitted By';
+            Editable = false;
+        }
     }
 
     keys

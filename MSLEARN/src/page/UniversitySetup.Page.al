@@ -30,6 +30,19 @@ page 50110 "University Setup"
                     ToolTip = 'Specifies the customer template applied to customers created from student records.';
                 }
             }
+            group(Results)
+            {
+                Caption = 'Results';
+
+                field("Supplementary Cap Mark"; Rec."Supplementary Cap Mark")
+                {
+                    ToolTip = 'Specifies the highest mark counted for a supplementary exam. Leave 0 for no cap.';
+                }
+                field("Allow Self Approval"; Rec."Allow Self Approval")
+                {
+                    ToolTip = 'Specifies whether a registrar may approve results they submitted themselves. Use only while testing.';
+                }
+            }
         }
     }
 
